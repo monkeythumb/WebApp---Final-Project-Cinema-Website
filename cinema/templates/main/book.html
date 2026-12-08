@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}Book {{ showtime.movie.title }} · Best Movie Theater Ever{% endblock %}
+
+{% block content %}
+    <h2>Book {{ showtime.movie.title }}</h2>
+    <p>
+        {{ showtime.starts_at.strftime('%a %d/%m/%Y %H:%M') }} ·
+        {{ showtime.screen.name }} ·
+        {{ seats_remaining }} seats remaining
+    </p>
+    {% if error %}
+        <div class="notification">{{ error }}</div>
+    {% endif %}
+    <form class="booking-form" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div>
+            <label>
+                Seats:
+                <input type="number" name="seats" min="1" max="{{ seats_remaining }}"
+                       value="{{ form.get('seats', 1) }}" required>
+            </label>
+        </div>
+        {% include 'main/food_choices.html' %}
+        <button type="submit" {% if seats_remaining < 1 %}disabled{% endif %}>Confirm booking</button>
+    </form>
+{% endblock %}

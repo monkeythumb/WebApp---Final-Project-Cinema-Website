@@ -23,14 +23,20 @@
                 <tr><th>Date</th><th>Time</th><th>Screen</th><th>Format</th><th></th></tr>
             </thead>
             <tbody>
-                {% for showtime in movie.showtimes %}
+                {% for showtime in showtimes %}
                     <tr>
                         <td>{{ showtime.starts_at.strftime('%a %d/%m') }}</td>
                         <td>{{ showtime.starts_at.strftime('%H:%M') }}</td>
                         <td>{{ showtime.screen.name }}</td>
                         <td>{% if showtime.is_3d %}3D{% else %}2D{% endif %}</td>
-                        <td><button type="button">Book</button></td>
+                        <td>
+                            <a class="book-button" href="{{ url_for('bookings.book', showtime_id=showtime.id) }}">
+                                Book
+                            </a>
+                        </td>
                     </tr>
+                {% else %}
+                    <tr><td colspan="5">No upcoming showtimes in the next 7 days.</td></tr>
                 {% endfor %}
             </tbody>
         </table>

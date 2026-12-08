@@ -1,12 +1,58 @@
 import datetime
+from decimal import Decimal
 
 from flask import Blueprint, render_template, redirect, url_for, flash, abort, request, Response
 import flask_login
 
 from . import db, model
+from .booking_food import food_choices, read_food_form
 from .permissions import is_staff, require_staff
 
 bp = Blueprint("main", __name__)
+booking_bp = Blueprint("bookings", __name__, url_prefix="/bookings")
+
+
+def upcoming_showtime_bounds():
+    now = datetime.datetime.now()
+    end = datetime.datetime.combine(now.date(), datetime.time.min) + datetime.timedelta(days=7)
+    return now, end
+
+
+def upcoming_showtimes(movie_id=None):
+    now, end = upcoming_showtime_bounds()
+    query = db.select(model.Showtime).where(
+        model.Showtime.starts_at >= now,
+        model.Showtime.starts_at < end,
+    )
+    if movie_id is not None:
+        query = query.where(model.Showtime.movie_id == movie_id)
+    return db.session.execute(query.order_by(model.Showtime.starts_at)).scalars().all()
+
+
+def showtime_is_bookable(showtime):
+    now, end = upcoming_showtime_bounds()
+    starts_at = showtime.starts_at.replace(tzinfo=None)
+    return now <= starts_at < end
+
+
+def render_booking_form(showtime, form=None, error=None, status=200):
+    food_items, packages = food_choices()
+    seats_remaining = showtime.screen.capacity - sum(
+        booking.seats for booking in showtime.bookings
+    )
+    return (
+        render_template(
+            "main/book.html",
+            showtime=showtime,
+            food_items=food_items,
+            packages=packages,
+            seats_remaining=seats_remaining,
+            form=form or {},
+            error=error,
+        ),
+        status,
+    )
+
 
 # controller
 @bp.route("/")                                                            # connects the url to this function GET only
@@ -14,7 +60,13 @@ bp = Blueprint("main", __name__)
 def index():                                                              # the controller with no paramaters bc the URL has no variable part
     query = db.select(model.Movie).order_by(model.Movie.title)            # select rows from the movie table :: in alphabetical order by title 
     movies = db.session.execute(query).scalars().all()                    # turns the result into a list of Movie objects
-    return render_template("main/index.html", movies=movies)              # fills in the template, which receives a variable called 'movies' and returns the HTML page 
+    showtimes = upcoming_showtimes()
+    showtimes_by_movie = {}
+    for showtime in showtimes:
+        showtimes_by_movie.setdefault(showtime.movie_id, []).append(showtime)
+    return render_template(
+        "main/index.html", movies=movies, showtimes_by_movie=showtimes_by_movie
+    )
 
 
 # show upcoming movies, loading showtimes filter by showtimes 
@@ -23,7 +75,9 @@ def index():                                                              # the 
 @flask_login.login_required                                               # only logged in users
 def movie(movie_id):                                                      # function with parameter of the movie id
     movie = db.get_or_404(model.Movie, movie_id)                          # store in "movie" the Movie with that id or 404 error
-    return render_template("main/movie.html", movie=movie)                # send back the page, giving it "movie"
+    return render_template(
+        "main/movie.html", movie=movie, showtimes=upcoming_showtimes(movie.id)
+    )
 
 @bp.route("/movie/<int:movie_id>/poster")
 @flask_login.login_required
@@ -49,6 +103,95 @@ def bookings():
     upcoming = [b for b in my_bookings if b.showtime.starts_at >= now]
     past = [b for b in my_bookings if b.showtime.starts_at < now]
     return render_template("main/bookings.html", upcoming=upcoming, past=past)
+
+
+@booking_bp.route("/<int:showtime_id>/book", methods=["GET", "POST"])
+@flask_login.login_required
+def book(showtime_id):
+    showtime = db.get_or_404(model.Showtime, showtime_id)
+    if not showtime_is_bookable(showtime):
+        flash("This showtime is no longer available for booking.")
+        return redirect(url_for("main.movie", movie_id=showtime.movie_id))
+
+    if request.method == "GET":
+        return render_booking_form(showtime)
+
+    try:
+        seats = int(request.form.get("seats", ""))
+    except (TypeError, ValueError):
+        return render_booking_form(showtime, request.form, "Enter a valid number of seats.", 400)
+
+    seats_remaining = showtime.screen.capacity - sum(
+        booking.seats for booking in showtime.bookings
+    )
+    if seats < 1:
+        return render_booking_form(showtime, request.form, "Choose at least one seat.", 400)
+    if seats > seats_remaining:
+        return render_booking_form(
+            showtime,
+            request.form,
+            "There are only {} seats remaining.".format(max(seats_remaining, 0)),
+            400,
+        )
+
+    food_quantities, package_quantities, error = read_food_form(request.form, seats)
+    if error:
+        return render_booking_form(showtime, request.form, error, 400)
+
+    ticket_price = db.session.execute(
+        db.select(model.TicketPrice.price).where(
+            model.TicketPrice.weekday == showtime.starts_at.weekday()
+        )
+    ).scalar_one_or_none()
+    if ticket_price is None:
+        return render_booking_form(
+            showtime, request.form, "Ticket pricing is not configured for this day.", 400
+        )
+
+    food_items, packages = food_choices()
+    food_by_id = {item.id: item for item in food_items}
+    package_by_id = {package.id: package for package in packages}
+    free_tickets = sum(
+        package_by_id[package_id].ticket_included * quantity
+        for package_id, quantity in package_quantities.items()
+    )
+
+    total_price = Decimal(seats - free_tickets) * ticket_price
+    total_price += sum(
+        (food_by_id[item_id].price * quantity for item_id, quantity in food_quantities.items()),
+        Decimal("0.00"),
+    )
+    total_price += sum(
+        (
+            package_by_id[package_id].price * quantity
+            for package_id, quantity in package_quantities.items()
+        ),
+        Decimal("0.00"),
+    )
+
+    booking = model.Booking(
+        user=flask_login.current_user,
+        showtime=showtime,
+        seats=seats,
+        ticket_price=ticket_price,
+        free_tickets=free_tickets,
+        total_price=total_price,
+    )
+    for item_id, quantity in food_quantities.items():
+        item = food_by_id[item_id]
+        booking.foods.append(
+            model.BookingFood(food_item=item, quantity=quantity, unit_price=item.price)
+        )
+    for package_id, quantity in package_quantities.items():
+        package = package_by_id[package_id]
+        booking.packages.append(
+            model.BookingPackage(package=package, quantity=quantity, unit_price=package.price)
+        )
+
+    db.session.add(booking)
+    db.session.commit()
+    flash("Your booking has been confirmed.")
+    return redirect(url_for("main.bookings"))
 
 
 @bp.route("/staff/movies/new")

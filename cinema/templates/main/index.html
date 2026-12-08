@@ -15,8 +15,8 @@
                 </p>
                 <p>{{ movie.synopsis }}</p>
                 <div class="showtimes">
-                    {% for showtime in movie.showtimes %}
-                        <a class="showtime" href="{{ url_for('main.movie', movie_id=movie.id) }}">
+                    {% for showtime in showtimes_by_movie.get(movie.id, []) %}
+                        <a class="showtime" href="{{ url_for('bookings.book', showtime_id=showtime.id) }}">
                             {{ showtime.starts_at.strftime('%a %d/%m %H:%M') }}
                             {% if showtime.is_3d %}(3D){% endif %}
                         </a>

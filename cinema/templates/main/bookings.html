@@ -2,8 +2,9 @@
 
 {% block title %}My bookings · Best Movie Theater Ever{% endblock %}
 
-{% macro booking_card(booking) %}
-    <article class="booking">
+{% macro booking_card(booking, is_upcoming=false) %}
+    <article class="booking{% if is_upcoming %} booking-upcoming{% endif %}">
+        {% if is_upcoming %}<strong class="booking-status">Upcoming</strong>{% endif %}
         <h4>{{ booking.showtime.movie.title }}</h4>
         <p>
             {{ booking.showtime.starts_at.strftime('%a %d/%m/%Y %H:%M') }} ·
@@ -20,6 +21,14 @@
                 {% endfor %}
             </ul>
         {% endif %}
+        {% if booking.packages %}
+            <h5>Packages</h5>
+            <ul>
+                {% for line in booking.packages %}
+                    <li>{{ line.quantity }} × {{ line.package.name }} ({{ '%.2f'|format(line.unit_price) }} €)</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
         <p class="total">Total: {{ '%.2f'|format(booking.total_price) }} €</p>
     </article>
 {% endmacro %}
@@ -30,7 +39,7 @@
     <section class="upcoming">
         <h3>Upcoming</h3>
         {% for booking in upcoming %}
-            {{ booking_card(booking) }}
+            {{ booking_card(booking, true) }}
         {% else %}
             <p>You have no upcoming bookings.</p>
         {% endfor %}

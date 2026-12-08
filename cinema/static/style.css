@@ -99,6 +99,14 @@ td {
 
 .upcoming .booking {
     border: 2px solid #b03a2e;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(29, 93, 140, 0.18);
+}
+
+.booking-status {
+    color: #b03a2e;
+    display: block;
+    margin-bottom: 6px;
 }
 
 .past .booking {
@@ -131,4 +139,18 @@ form.inline {
     height:auto;
     display:block;
     margin: 0.5em 0;
+}
+
+.book-button {
+    background: #1583a1;
+    border-radius: 4px;
+    color: white;
+    display: inline-block;
+    padding: 6px 10px;
+    text-decoration: none;
+}
+
+.booking-form > div,
+.food-choices > div {
+    margin: 8px 0;
 }
