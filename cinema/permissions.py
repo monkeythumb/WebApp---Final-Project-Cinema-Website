@@ -12,3 +12,8 @@ def require_staff():
     # Call it on the first line of every staff controller.
     if not is_staff(flask_login.current_user):
         abort(403, "Only management staff can access this page.")
+
+def require_customer():
+    # Stops anyone who isn't a customer (e.g. staff) with 403 Forbidden.
+    if flask_login.current_user.role != model.UserRole.customer:
+        abort(403, "Only customers can book tickets.")

@@ -8,6 +8,9 @@
         {{ showtime.starts_at.strftime('%a %d/%m/%Y %H:%M') }} ·
         {{ showtime.screen.name }} ·
         {{ seats_remaining }} seats remaining
+        {% if ticket_price is not none %}
+            <p>Ticket price for this day: <strong>{{ '%.2f'|format(ticket_price) }} €</strong> per seat</p>
+        {% endif %}
     </p>
     {% if error %}
         <div class="notification">{{ error }}</div>

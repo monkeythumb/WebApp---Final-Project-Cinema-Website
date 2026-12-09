@@ -6,7 +6,7 @@ import flask_login
 
 from . import db, model
 from .booking_food import food_choices, read_food_form
-from .permissions import is_staff, require_staff
+from .permissions import is_staff, require_staff, require_customer
 
 bp = Blueprint("main", __name__)
 booking_bp = Blueprint("bookings", __name__, url_prefix="/bookings")
@@ -28,12 +28,17 @@ def upcoming_showtimes(movie_id=None):
         query = query.where(model.Showtime.movie_id == movie_id)
     return db.session.execute(query.order_by(model.Showtime.starts_at)).scalars().all()
 
-
 def showtime_is_bookable(showtime):
     now, end = upcoming_showtime_bounds()
     starts_at = showtime.starts_at.replace(tzinfo=None)
     return now <= starts_at < end
 
+def ticket_price_for(showtime):
+    # The ticket price depends on the day of the week of the showtime
+    query = db.select(model.TicketPrice.price).where(
+        model.TicketPrice.weekday == showtime.starts_at.weekday()
+    )
+    return db.session.execute(query).scalar_one_or_none()
 
 def render_booking_form(showtime, form=None, error=None, status=200):
     food_items, packages = food_choices()
@@ -47,6 +52,7 @@ def render_booking_form(showtime, form=None, error=None, status=200):
             food_items=food_items,
             packages=packages,
             seats_remaining=seats_remaining,
+            ticket_price=ticket_price_for(showtime),
             form=form or {},
             error=error,
         ),
@@ -108,6 +114,10 @@ def bookings():
 @booking_bp.route("/<int:showtime_id>/book", methods=["GET", "POST"])
 @flask_login.login_required
 def book(showtime_id):
+    def book(showtime_id):
+        require_customer()
+        showtime = db.get_or_404(model.Showtime, showtime_id)
+
     showtime = db.get_or_404(model.Showtime, showtime_id)
     if not showtime_is_bookable(showtime):
         flash("This showtime is no longer available for booking.")
@@ -190,7 +200,7 @@ def book(showtime_id):
 
     db.session.add(booking)
     db.session.commit()
-    flash("Your booking has been confirmed.")
+    flash("Your booking has been confirmed. Total: {:.2f} €".format(total_price))
     return redirect(url_for("main.bookings"))
 
 
