@@ -114,10 +114,7 @@ def bookings():
 @booking_bp.route("/<int:showtime_id>/book", methods=["GET", "POST"])
 @flask_login.login_required
 def book(showtime_id):
-    def book(showtime_id):
-        require_customer()
-        showtime = db.get_or_404(model.Showtime, showtime_id)
-
+    require_customer()
     showtime = db.get_or_404(model.Showtime, showtime_id)
     if not showtime_is_bookable(showtime):
         flash("This showtime is no longer available for booking.")
