@@ -1,10 +1,10 @@
 body {
-    font-family: Arial, sans-serif;
+    font-family: "Poppins", Arial, sans-serif;
     margin: 0 auto;
-    max-width: 800px;
+    max-width: 900px;
     padding: 20px;
-    color: #153DA1;
-    background-color: #CCDFEB;
+    color: #f1f1f1;
+    background-color: #141a2e;
 }
 
 a {
@@ -12,23 +12,21 @@ a {
 }
 
 .site-header {
-    border-bottom: 2px solid #3315A1;
-    padding: 10px 0;
+    border-bottom: 3px solid #e63946;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
 }
 
-.site-header h1 {
-    display: inline;
-    margin-right: 20px;
-}
-
-.site-header h1 a {
+.site-header nav a {
+    margin-right: 14px;
     text-decoration: none;
+    font-weight: 600;
 }
 
-.site-header nav a,
-.current-user {
-    margin-right: 12px;
+.site-header nav a:hover {
+    color: #e63946;
 }
+
 
 .current-user {
     color: gray;
@@ -50,10 +48,13 @@ a {
 
 .movie,
 .booking {
-    border: 2px solid #1D5D8C;
-    border-radius: 6px;
-    margin-bottom: 16px;
-    padding: 12px 16px;
+    background-color: #1f2742;
+    border: none;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    transition: transform 0.2s;
 }
 
 .movie h3,
