@@ -28,7 +28,7 @@ def signup_post():
     if user:
         flash("Sorry, the email you provided is already registered")
         return redirect(url_for("auth.signup"))
-    password_hash = generate_password_hash(password)
+    password_hash = generate_password_hash(password, method="pbkdf2:sha256")
     new_user = model.User(
         email=email,
         name=username,
