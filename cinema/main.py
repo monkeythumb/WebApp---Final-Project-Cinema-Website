@@ -57,25 +57,37 @@ def render_booking_form(showtime, form=None, error=None, status=200):
             error=error,
         ),
         status,
+        
     )
 
 
 # controller
 @bp.route("/")                                                            # connects the url to this function GET only
+@bp.route("/day/<int:offset>")                                            # /day/1 = tomorrow, /day/2 = the day after
 @flask_login.login_required                                               # if not logged in, send them to the login page instead of running the function
-def index():                                                              # the controller with no paramaters bc the URL has no variable part
-    query = db.select(model.Movie).order_by(model.Movie.title)            # select rows from the movie table :: in alphabetical order by title 
-    movies = db.session.execute(query).scalars().all()                    # turns the result into a list of Movie objects
-    showtimes = upcoming_showtimes()
+def index(offset=0):                                                      # the controller with no paramaters bc the URL has no variable part
+    if offset < 0 or offset > 6:
+        abort(404)
+
+    day = datetime.date.today() + datetime.timedelta(days=offset)         # the date we are showing
+    day_start = datetime.datetime.combine(day, datetime.time.min)      # that day at 00:00
+    day_end = day_start + datetime.timedelta(days=1)                   # the next day at 00:00
+    if offset == 0:
+        day_start = datetime.datetime.now()         # today: hide showtimes that already started
+
+    query = (
+        db.select(model.Showtime).where(model.Showtime.starts_at >= day_start).where(model.Showtime.starts_at < day_end).order_by(model.Showtime.starts_at) # earliest first 
+    )
+    showtimes = db.session.execute(query).scalars().all()
     showtimes_by_movie = {}
     for showtime in showtimes:
-        showtimes_by_movie.setdefault(showtime.movie_id, []).append(showtime)
-    return render_template(
-        "main/index.html", movies=movies, showtimes_by_movie=showtimes_by_movie
-    )
+        if showtime.movie not in showtimes_by_movie:
+            showtimes_by_movie[showtime.movie] = []
+    return render_template("main/index.html", day=day, offset=offset, showtimes_by_movie=showtimes_by_movie)
 
 
 # show upcoming movies, loading showtimes filter by showtimes 
+
 
 @bp.route("/movie/<int:movie_id>")                                        # function handles /movie/< # >
 @flask_login.login_required                                               # only logged in users
