@@ -83,6 +83,7 @@ def index(offset=0):                                                      # the 
     for showtime in showtimes:
         if showtime.movie not in showtimes_by_movie:
             showtimes_by_movie[showtime.movie] = []
+        showtimes_by_movie[showtime.movie].append(showtime)
     return render_template("main/index.html", day=day, offset=offset, showtimes_by_movie=showtimes_by_movie)
 
 
