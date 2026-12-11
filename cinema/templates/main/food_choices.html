@@ -1,35 +1,62 @@
 <section class="food-choices">
-    <h3>Food and packages</h3>
-    {% for item in food_items %}
+    <div class="section-heading">
         <div>
-            <label>
-                {{ item.name }} · {{ '%.2f'|format(item.price) }} €:
-                <input type="number" name="food{{ item.id }}" min="0"
-                       value="{{ form.get('food' ~ item.id, 0) }}">
-            </label>
+            <p class="eyebrow">Step 2</p>
+            <h3>Add food and packages <span class="optional-label">Optional</span></h3>
         </div>
-    {% endfor %}
-    {% for package in packages %}
-        <div>
-            <label>
-                {{ package.name }} · {{ '%.2f'|format(package.price) }} €
-                {% if package.ticket_included %}
-                    (includes {{ package.ticket_included }} ticket(s))
-                {% endif %}:
-                <input type="number" name="package_{{ package.id }}" min="0"
-                       value="{{ form.get('package_' ~ package.id, 0) }}">
-            </label>
-            <p>{{ package.description }}</p>
-            {% if package.items %}
-                <ul>
-                    {% for line in package.items %}
-                        <li>{{ line.quantity }} × {{ line.food_item.name }}</li>
-                    {% endfor %}
-                </ul>
-            {% endif %}
+        <p>Choose quantities for anything you’d like to add.</p>
+    </div>
+    {% if food_items %}
+        <h4 class="choice-group-title">Individual items</h4>
+        <div class="choice-grid">
+            {% for item in food_items %}
+                <article class="choice-card food-choice-card">
+                    <div class="choice-copy">
+                        <h5>{{ item.name }}</h5>
+                        {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+                    </div>
+                    <strong class="choice-price">{{ '%.2f'|format(item.price) }} €</strong>
+                    <label class="quantity-field">
+                        <span>Quantity</span>
+                        <input type="number" name="food{{ item.id }}" min="0"
+                               value="{{ form.get('food' ~ item.id, 0) }}">
+                    </label>
+                </article>
+            {% endfor %}
         </div>
-    {% endfor %}
+    {% endif %}
+    {% if packages %}
+        <h4 class="choice-group-title">Packages</h4>
+        <div class="choice-grid">
+            {% for package in packages %}
+                <article class="choice-card package-choice-card">
+                    <div class="choice-copy">
+                        <h5>{{ package.name }}</h5>
+                        <p>{{ package.description }}</p>
+                        {% if package.ticket_included %}
+                            <p class="package-includes">
+                                Includes {{ package.ticket_included }} ticket(s)
+                            </p>
+                        {% endif %}
+                        {% if package.items %}
+                            <ul class="package-contents">
+                                {% for line in package.items %}
+                                    <li>{{ line.quantity }} × {{ line.food_item.name }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </div>
+                    <strong class="choice-price">{{ '%.2f'|format(package.price) }} €</strong>
+                    <label class="quantity-field">
+                        <span>Quantity</span>
+                        <input type="number" name="package_{{ package.id }}" min="0"
+                               value="{{ form.get('package_' ~ package.id, 0) }}">
+                    </label>
+                </article>
+            {% endfor %}
+        </div>
+    {% endif %}
     {% if not food_items and not packages %}
-        <p>No food items or packages are available.</p>
+        <p class="empty-choices">No food items or packages are available.</p>
     {% endif %}
 </section>

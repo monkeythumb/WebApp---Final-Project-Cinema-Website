@@ -152,11 +152,6 @@ form.inline {
     text-decoration: none;
 }
 
-.booking-form > div,
-.food-choices > div {
-    margin: 8px 0;
-}
-
 .day-nav {
     display: flex;
     justify-content: space-between;
@@ -175,4 +170,294 @@ form.inline {
 .day-arrow:hover {
     background-color: #f5c518;
     color: #141a2e;
+}
+
+.checkout-header {
+    background: #1f2742;
+    border-left: 4px solid #e63946;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    padding: 18px 22px;
+}
+
+.checkout-header h2,
+.section-heading h3 {
+    margin: 4px 0 10px;
+}
+
+.eyebrow {
+    color: #ff9aa2;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    margin: 0;
+    text-transform: uppercase;
+}
+
+.checkout-summary {
+    color: #d3d9e8;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.checkout-summary span {
+    background: #2b3554;
+    border-radius: 5px;
+    padding: 5px 9px;
+}
+
+.ticket-price {
+    color: #d3d9e8;
+    margin: 12px 0 0;
+}
+
+.checkout-section,
+.food-choices,
+.package-form-section {
+    background: #1f2742;
+    border: 1px solid #35405f;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    padding: 18px;
+}
+
+.section-heading {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.section-heading > p {
+    color: #c1c9db;
+    margin: 0;
+}
+
+.optional-label {
+    color: #c1c9db;
+    font-size: 0.75em;
+    font-weight: 400;
+}
+
+.quantity-field,
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.quantity-field {
+    color: #d3d9e8;
+    font-size: 0.9rem;
+    min-width: 120px;
+}
+
+.quantity-field input {
+    max-width: 90px;
+}
+
+.booking-form input[type="number"],
+.package-form input[type="number"],
+.package-form input[type="text"],
+.package-form textarea {
+    background: #141a2e;
+    border: 1px solid #596681;
+    border-radius: 5px;
+    box-sizing: border-box;
+    color: #f1f1f1;
+    font: inherit;
+    padding: 8px 10px;
+}
+
+.booking-form input:focus,
+.package-form input:focus,
+.package-form textarea:focus {
+    border-color: #ff737d;
+    outline: 2px solid rgba(230, 57, 70, 0.35);
+}
+
+.choice-group-title {
+    color: #d3d9e8;
+    margin: 18px 0 10px;
+}
+
+.choice-grid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+}
+
+.choice-card {
+    background: #283250;
+    border: 1px solid #414d6c;
+    border-radius: 8px;
+    display: grid;
+    gap: 10px 14px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 14px;
+}
+
+.choice-copy {
+    min-width: 0;
+}
+
+.choice-card h5 {
+    font-size: 1rem;
+    margin: 0 0 5px;
+}
+
+.choice-card p {
+    color: #c1c9db;
+    font-size: 0.9rem;
+    margin: 5px 0;
+}
+
+.choice-price {
+    color: #ff9aa2;
+    white-space: nowrap;
+}
+
+.choice-card .quantity-field {
+    grid-column: 1 / -1;
+}
+
+.package-includes {
+    color: #ffb5bb !important;
+    font-weight: 600;
+}
+
+.package-contents {
+    color: #d3d9e8;
+    font-size: 0.88rem;
+    margin: 8px 0 0;
+    padding-left: 18px;
+}
+
+.checkout-actions,
+.package-form-actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: space-between;
+    padding: 4px 2px;
+}
+
+.checkout-actions p {
+    color: #c1c9db;
+    margin: 0;
+}
+
+.checkout-actions button,
+.package-form-actions input[type="submit"] {
+    background: #e63946;
+    border: 0;
+    border-radius: 6px;
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 700;
+    padding: 11px 18px;
+}
+
+.checkout-actions button:hover,
+.package-form-actions input[type="submit"]:hover {
+    background: #c92f3b;
+}
+
+.checkout-actions button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.package-form-section {
+    margin-top: 16px;
+}
+
+.package-details-grid {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.form-field {
+    color: #d3d9e8;
+}
+
+.form-field span {
+    font-weight: 600;
+}
+
+.form-field textarea {
+    resize: vertical;
+    width: 100%;
+}
+
+.package-name-field,
+.package-description-field {
+    grid-column: 1 / -1;
+}
+
+.package-item-grid {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+}
+
+.package-item-choice {
+    align-items: center;
+    background: #283250;
+    border: 1px solid #414d6c;
+    border-radius: 7px;
+    color: #f1f1f1;
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    padding: 10px 12px;
+}
+
+.package-item-choice input {
+    max-width: 78px;
+}
+
+.empty-choices {
+    color: #c1c9db;
+    margin-bottom: 0;
+}
+
+@media (max-width: 560px) {
+    .checkout-header,
+    .checkout-section,
+    .food-choices,
+    .package-form-section {
+        padding: 14px;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .package-details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .package-name-field,
+    .package-description-field {
+        grid-column: auto;
+    }
+
+    .checkout-actions,
+    .package-form-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .checkout-actions button,
+    .package-form-actions input[type="submit"] {
+        width: 100%;
+    }
 }

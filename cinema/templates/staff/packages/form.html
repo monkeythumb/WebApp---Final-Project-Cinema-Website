@@ -10,18 +10,61 @@
         <h2>Add a package</h2>
         {% set action = url_for('packages.new_package_post') %}
     {% endif %}
-    <form class="staff-form" action="{{ action }}" method="post">
+    <form class="staff-form package-form" action="{{ action }}" method="post">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <div><label>Name: <input type="text" name="name" maxlength="64" value="{{ package.name if package else '' }}" required></label></div>
-        <div><label>Description: <textarea name="description" rows="3" required>{{ package.description if package else '' }}</textarea></label></div>
-        <div><label>Price (€): <input type="number" name="price" step="0.01" min="0" value="{{ package.price if package else '' }}" required></label></div>
-        <div><label>Tickets included: <input type="number" name="ticket_included" min="0" value="{{ package.ticket_included if package else 1 }}" required></label></div>
-        <h3>Food items included</h3>
-        {% for item in food_items %}
-            <div><label>{{ item.name }}: <input type="number" name="qty_{{ item.id }}" min="0" value="{{ quantities.get(item.id, 0) }}"></label></div>
-        {% else %}
-            <p>There are no food items yet. Add some on the Food page first.</p>
-        {% endfor %}
-        <div><input type="submit" value="Save package"></div>
+        <section class="package-form-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Step 1</p>
+                    <h3>Package details</h3>
+                </div>
+            </div>
+            <div class="package-details-grid">
+                <label class="form-field package-name-field">
+                    <span>Name</span>
+                    <input type="text" name="name" maxlength="64"
+                           value="{{ package.name if package else '' }}" required>
+                </label>
+                <label class="form-field package-description-field">
+                    <span>Description</span>
+                    <textarea name="description" rows="3" required>{{ package.description if package else '' }}</textarea>
+                </label>
+                <label class="form-field">
+                    <span>Price (€)</span>
+                    <input type="number" name="price" step="0.01" min="0"
+                           value="{{ package.price if package else '' }}" required>
+                </label>
+                <label class="form-field">
+                    <span>Tickets included</span>
+                    <input type="number" name="ticket_included" min="0"
+                           value="{{ package.ticket_included if package else 1 }}" required>
+                </label>
+            </div>
+        </section>
+        <section class="package-form-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Step 2</p>
+                    <h3>Included food</h3>
+                </div>
+                <p>Set the quantity of each item in one package. Leave at 0 to exclude it.</p>
+            </div>
+            {% if food_items %}
+                <div class="package-item-grid">
+                    {% for item in food_items %}
+                        <label class="package-item-choice">
+                            <span>{{ item.name }}</span>
+                            <input type="number" name="qty_{{ item.id }}" min="0"
+                                   value="{{ quantities.get(item.id, 0) }}">
+                        </label>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="empty-choices">There are no food items yet. Add some on the Food page first.</p>
+            {% endif %}
+        </section>
+        <div class="package-form-actions">
+            <input type="submit" value="Save package">
+        </div>
     </form>
 {% endblock %}

@@ -3,28 +3,42 @@
 {% block title %}Book {{ showtime.movie.title }} · Best Movie Theater Ever{% endblock %}
 
 {% block content %}
-    <h2>Book {{ showtime.movie.title }}</h2>
-    <p>
-        {{ showtime.starts_at.strftime('%a %d/%m/%Y %H:%M') }} ·
-        {{ showtime.screen.name }} ·
-        {{ seats_remaining }} seats remaining
+    <header class="checkout-header">
+        <p class="eyebrow">Checkout</p>
+        <h2>{{ showtime.movie.title }}</h2>
+        <div class="checkout-summary">
+            <span>{{ showtime.starts_at.strftime('%a %d/%m/%Y · %H:%M') }}</span>
+            <span>{{ showtime.screen.name }}</span>
+            <span>{{ seats_remaining }} seats remaining</span>
+        </div>
         {% if ticket_price is not none %}
-            <p>Ticket price for this day: <strong>{{ '%.2f'|format(ticket_price) }} €</strong> per seat</p>
+            <p class="ticket-price">
+                Ticket price <strong>{{ '%.2f'|format(ticket_price) }} €</strong> per seat
+            </p>
         {% endif %}
-    </p>
+    </header>
     {% if error %}
         <div class="notification">{{ error }}</div>
     {% endif %}
     <form class="booking-form" method="post">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <div>
-            <label>
-                Seats:
-                <input type="number" name="seats" min="1" max="{{ seats_remaining }}"
-                       value="{{ form.get('seats', 1) }}" required>
-            </label>
-        </div>
+        <section class="checkout-section seat-selection">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Step 1</p>
+                    <h3>Choose your seats</h3>
+                </div>
+                <label class="quantity-field">
+                    <span>Number of seats</span>
+                    <input type="number" name="seats" min="1" max="{{ seats_remaining }}"
+                           value="{{ form.get('seats', 1) }}" required>
+                </label>
+            </div>
+        </section>
         {% include 'main/food_choices.html' %}
-        <button type="submit" {% if seats_remaining < 1 %}disabled{% endif %}>Confirm booking</button>
+        <div class="checkout-actions">
+            <p>Review your selections before confirming.</p>
+            <button type="submit" {% if seats_remaining < 1 %}disabled{% endif %}>Confirm booking</button>
+        </div>
     </form>
 {% endblock %}
