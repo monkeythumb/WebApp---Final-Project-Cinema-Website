@@ -90,6 +90,7 @@ A Flask web application for a movie theater: customers browse showtimes and book
 Claude (Anthropic) was used to divide up the work between two teammates, explaining error messages, gave ideas on how to elevate our project (ie. with 
 the color and the layout), finding bugs that we couldn't find, explained code from the labs to use on this project, suggested the seed.py and explained why 
 it was a good idea and helped us create it, created the outline for this README.md
+Copilot was used to debug errors.
 
 **Parts of the code where we got AI help:**
 - Receiving the uploaded poster image (`request.files`, checking its type and size) and serving it from the database (`Response` with its MIME type), in `main.py`.
